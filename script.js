@@ -58,38 +58,52 @@ document.querySelectorAll(".view-button").forEach((button) => {
     button.classList.add("active");
     button.setAttribute("aria-pressed", "true");
     heroGrid.dataset.layout = button.dataset.view;
+    updateListCardAccessibility(button.dataset.view === "list");
   });
 });
 
 function collapseListCards() {
   document.querySelectorAll(".hero-card").forEach((card) => {
     card.classList.remove("expanded");
-    const expandButton = card.querySelector(".list-expand");
-    if (expandButton) {
-      expandButton.setAttribute("aria-expanded", "false");
-      expandButton.setAttribute("aria-label", `Expand photo ${card.querySelector("figcaption > span").textContent.trim()}`);
-      expandButton.firstChild.textContent = "Expand ";
-    }
+    card.setAttribute("aria-expanded", "false");
   });
 }
 
-document.querySelectorAll(".list-expand").forEach((button) => {
-  const number = button.closest(".hero-card").querySelector("figcaption > span").textContent.trim();
-  button.setAttribute("aria-label", `Expand photo ${number}`);
+function updateListCardAccessibility(isList) {
+  document.querySelectorAll(".hero-card").forEach((card) => {
+    if (isList) {
+      const [number, title] = Array.from(card.querySelectorAll("figcaption > span"), (span) => span.textContent.trim());
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("aria-expanded", String(card.classList.contains("expanded")));
+      card.setAttribute("aria-label", `${number}: ${title}`);
+      return;
+    }
 
-  button.addEventListener("click", () => {
+    card.removeAttribute("role");
+    card.removeAttribute("tabindex");
+    card.removeAttribute("aria-expanded");
+    card.removeAttribute("aria-label");
+  });
+}
+
+document.querySelectorAll(".hero-card").forEach((card) => {
+  card.addEventListener("click", () => {
     if (heroGrid.dataset.layout !== "list") return;
 
-    const card = button.closest(".hero-card");
     const shouldExpand = !card.classList.contains("expanded");
     collapseListCards();
 
     if (shouldExpand) {
       card.classList.add("expanded");
-      button.setAttribute("aria-expanded", "true");
-      button.setAttribute("aria-label", `Collapse photo ${number}`);
-      button.firstChild.textContent = "Collapse ";
+      card.setAttribute("aria-expanded", "true");
     }
+  });
+
+  card.addEventListener("keydown", (event) => {
+    if (heroGrid.dataset.layout !== "list" || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    card.click();
   });
 });
 
