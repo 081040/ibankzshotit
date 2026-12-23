@@ -30,6 +30,7 @@ const heroGrid = document.querySelector(".hero-grid");
 
 document.querySelectorAll(".gallery-tab").forEach((tab) => {
   tab.addEventListener("click", () => {
+    collapseListCards();
     document.querySelectorAll(".gallery-tab").forEach((item) => {
       item.classList.remove("active");
       item.setAttribute("aria-selected", "false");
@@ -48,6 +49,7 @@ document.querySelectorAll(".gallery-tab").forEach((tab) => {
 
 document.querySelectorAll(".view-button").forEach((button) => {
   button.addEventListener("click", () => {
+    if (button.dataset.view !== "list") collapseListCards();
     document.querySelectorAll(".view-button").forEach((item) => {
       item.classList.remove("active");
       item.setAttribute("aria-pressed", "false");
@@ -56,6 +58,38 @@ document.querySelectorAll(".view-button").forEach((button) => {
     button.classList.add("active");
     button.setAttribute("aria-pressed", "true");
     heroGrid.dataset.layout = button.dataset.view;
+  });
+});
+
+function collapseListCards() {
+  document.querySelectorAll(".hero-card").forEach((card) => {
+    card.classList.remove("expanded");
+    const expandButton = card.querySelector(".list-expand");
+    if (expandButton) {
+      expandButton.setAttribute("aria-expanded", "false");
+      expandButton.setAttribute("aria-label", `Expand photo ${card.querySelector("figcaption > span").textContent.trim()}`);
+      expandButton.firstChild.textContent = "Expand ";
+    }
+  });
+}
+
+document.querySelectorAll(".list-expand").forEach((button) => {
+  const number = button.closest(".hero-card").querySelector("figcaption > span").textContent.trim();
+  button.setAttribute("aria-label", `Expand photo ${number}`);
+
+  button.addEventListener("click", () => {
+    if (heroGrid.dataset.layout !== "list") return;
+
+    const card = button.closest(".hero-card");
+    const shouldExpand = !card.classList.contains("expanded");
+    collapseListCards();
+
+    if (shouldExpand) {
+      card.classList.add("expanded");
+      button.setAttribute("aria-expanded", "true");
+      button.setAttribute("aria-label", `Collapse photo ${number}`);
+      button.firstChild.textContent = "Collapse ";
+    }
   });
 });
 
@@ -81,36 +115,6 @@ const savedTheme = localStorage.getItem("ibankzshotit-theme");
 if (savedTheme) {
   setTheme(savedTheme);
 }
-
-const liquidCursor = document.querySelector(".liquid-cursor");
-let cursorX = -100;
-let cursorY = -100;
-let cursorTargetX = -100;
-let cursorTargetY = -100;
-
-window.addEventListener("pointermove", (event) => {
-  cursorTargetX = event.clientX;
-  cursorTargetY = event.clientY;
-  liquidCursor.classList.add("visible");
-});
-
-window.addEventListener("pointerleave", () => {
-  liquidCursor.classList.remove("visible");
-});
-
-document.querySelectorAll("a, button, input").forEach((element) => {
-  element.addEventListener("pointerenter", () => liquidCursor.classList.add("active"));
-  element.addEventListener("pointerleave", () => liquidCursor.classList.remove("active"));
-});
-
-function animateLiquidCursor() {
-  cursorX += (cursorTargetX - cursorX) * 0.16;
-  cursorY += (cursorTargetY - cursorY) * 0.16;
-  liquidCursor.style.transform = `translate3d(${cursorX - liquidCursor.offsetWidth / 2}px, ${cursorY - liquidCursor.offsetHeight / 2}px, 0)`;
-  requestAnimationFrame(animateLiquidCursor);
-}
-
-animateLiquidCursor();
 
 const galleryPhotos = [
   ["Birthday 8.jpeg", ["birthday", "portrait"]],
